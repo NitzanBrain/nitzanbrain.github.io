@@ -48,7 +48,7 @@ export function check(s, R = RULES_2026) {
   if (s.gross > 0 && s.seniority >= 0.5) {
     if (!(s.pensionEmp > 0)) add('warn', 'לא מופיע ניכוי לפנסיה', 'אחרי חצי שנה (או 3 חודשים אם הייתה פנסיה קודמת) חובה להפריש.', 'למה לא מופרשת לי פנסיה?');
     else { const ins = s.base > 0 ? s.base : s.gross; const p = s.pensionEmp / ins;  // insured pay ~ base (travel/havraa are not pension-able)
-      if (p < R.pension.employee - 0.005) add('warn', `הפרשת העובד לפנסיה ${f2(p * 100)}% משכר הבסיס`, 'בדרך כלל 6% מהשכר המבוטח (בלי נסיעות והבראה).', 'לפי איזה שכר מחושבת הפרשת הפנסיה שלי, ובאיזה אחוז?'); else add('ok', 'יש הפרשה לפנסיה', `${f2(p * 100)}% משכר הבסיס.`); }
+      if (p < R.pension.employee - 0.005) add('warn', `הפרשת העובד לפנסיה ${f2(p * 100)}% משכר הבסיס`, 'בדרך כלל 6% מהשכר המבוטח (בלי נסיעות והבראה).', 'לפי איזה שכר מחושבת הפרשת הפנסיה שלי, ובאיזה אחוז?'); else add('ok', 'יש הפרשה לפנסיה', p > 0.075 ? `${f2(p * 100)}% משכר הבסיס, כלומר ההפרשה מחושבת גם על רכיבים נוספים (למשל שעות נוספות). זה נפוץ. מתוך הברוטו זה ${f2(s.pensionEmp / s.gross * 100)}%.` : `${f2(p * 100)}% משכר הבסיס.`); }
   }
   // credit points
   if (s.creditsExpected > 0 && s.creditsSlip >= 0) {
