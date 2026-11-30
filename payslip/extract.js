@@ -89,7 +89,10 @@ export function hilan(rows) {
   if ((r = find(/סך-?\s*כל התשלומים/))) set('gross', num(r, 0, 100));
   if ((r = find(/נטו לתשלום/, 0, 250))) set('net', num(r, 0, 100));
   if ((r = find(/^שכר נטו$/, 0, 250))) set('netPay', num(r, 0, 100));
-  if ((r = find(/נקודות זיכוי/, 0, 250))) set('creditsSlip', num(r, 0, 100));
+  if ((r = find(/^נקודות זיכוי$/, 0, 250))) {   // OCR may put the value a few points off the label's row
+    const near = [r, ...rows.filter((x) => x !== r && Math.abs(x.y - r.y) <= 5)].map((x) => num(x, 0, 100)).find((v) => v !== null);
+    set('creditsSlip', near ?? null);
+  }
   const yOf = (re) => { const x = find(re); return x ? x.y : null; };
   const y1 = yOf(/^תשלומים בגין משרה$/), y2 = yOf(/סה"כ תשלומים בגין משרה/);
   if (y1 !== null && y2 !== null) {
@@ -108,6 +111,13 @@ export function hilan(rows) {
     const under = (re) => { const h = hdr.items.find((i) => re.test(i.str)); if (!h || !vals) return null;
       const v = vals.items.filter((i) => parseNum(i.str) !== null && Math.abs(i.x - h.x) <= 25).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0]; return v ? parseNum(v.str) : 0; };
     set('incomeTax', under(/^מס הכנסה$/)); set('nationalIns', under(/^ביטוח לאומי$/)); set('healthTax', under(/^ביטוח בריאות$/));
+  } else if ((r = find(/^ניכויי חובה/, 400))) {
+    // Photos/scans: OCR often loses the shaded header row, but the values row survives. Hilan's columns are fixed
+    // (text layer of 3 slips: values at x≈548 income tax, ≈489 national insurance, ≈390 health; differences columns at ≈446/348).
+    const vals = rows.filter((x) => x.y < r.y && r.y - x.y <= 35).sort((a, b) => b.y - a.y)
+      .find((x) => x.items.filter((i) => i.x > 330 && parseNum(i.str) !== null).length >= 2);
+    if (vals) { const at = (c) => { const v = vals.items.find((i) => Math.abs(i.x - c) <= 20 && parseNum(i.str) !== null); return v ? parseNum(v.str) : null; };
+      set('incomeTax', at(546)); set('nationalIns', at(489)); set('healthTax', at(390)); }
   }
   const pen = rows.filter((x) => has(x, /^קצבה/) && x.items.some((i) => /^קצבה/.test(i.str) && i.x > 400));
   if (pen.length) set('pensionEmp', pen.reduce((a, x) => a + (num(x, 190, 215) || 0), 0));
@@ -167,11 +177,23 @@ export function ocrItems(hebWords, engWords, width) {
   const k = 595 / (width || 1);  // pixels -> A4 points, so extract()'s tolerances still fit
   const pos = (w) => ({ x: w.bbox.x0 * k, w: (w.bbox.x1 - w.bbox.x0) * k, y: -((w.bbox.y0 + w.bbox.y1) / 2) * k });
   const clean = (t) => String(t).replace(/^[^\d\-₪]+|[^\d.\-]+$/g, '');
-  const labels = hebWords.filter((w) => w.confidence > 30 && !/\d/.test(w.text) && /[֐-׿"'%]/.test(w.text)).map((w) => ({ str: w.text, ...pos(w) }));
+  // OCR gives one item per word, the PDF text layer one per phrase ("סך-כל התשלומים"), and the readers match phrases.
+  // So join Hebrew words that sit on one line with a word-sized gap (column gaps are much wider), reading right to left.
+  const lw = hebWords.filter((w) => w.confidence > 30 && !/\d/.test(w.text) && /[֐-׿"'%]/.test(w.text))
+    .map((w) => ({ text: w.text, bbox: { ...w.bbox } })).sort((a, b) => b.bbox.x1 - a.bbox.x1);
+  const phrases = [];
+  for (const w of lw) {
+    const cy = (w.bbox.y0 + w.bbox.y1) / 2, h = w.bbox.y1 - w.bbox.y0;
+    const p = phrases.find((p) => { const ph = p.bbox.y1 - p.bbox.y0, gap = p.bbox.x0 - w.bbox.x1;
+      return Math.abs((p.bbox.y0 + p.bbox.y1) / 2 - cy) < 0.5 * Math.max(h, ph) && gap > -0.2 * h && gap < 0.9 * Math.max(h, ph); });
+    if (p) { p.text += ' ' + w.text; p.bbox.x0 = w.bbox.x0; } else phrases.push(w);
+  }
+  const labels = phrases.map((w) => ({ str: w.text, ...pos(w) }));
   // The English pass also turns Hebrew words into fake numbers (seen: "שעות נוספות" -> "119011"). Drop a number whose centre sits inside a Hebrew word.
   const hebBoxes = hebWords.filter((w) => !/\d/.test(w.text) && /[֐-׿]/.test(w.text)).map((w) => w.bbox);
   const inHeb = (b) => { const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return hebBoxes.some((h) => cx >= h.x0 && cx <= h.x1 && cy >= h.y0 && cy <= h.y1); };
-  const nums = engWords.filter((w) => w.confidence > 30 && !inHeb(w.bbox) && parseNum(clean(w.text)) !== null && /^[\d,.\-₪:]+$/.test(w.text.replace(/[|\[\]]/g, '')))
-    .map((w) => ({ str: clean(w.text), ...pos(w) }));
+  // keep a trailing "%" (Hilan marks the regular-hours row with "100%", like the PDF text layer)
+  const nums = engWords.filter((w) => w.confidence > 30 && !inHeb(w.bbox) && parseNum(clean(w.text)) !== null && /^[\d,.\-₪:%]+$/.test(w.text.replace(/[|\[\]]/g, '')))
+    .map((w) => ({ str: clean(w.text) + (/\d%$/.test(w.text) ? '%' : ''), ...pos(w) }));
   return [...labels, ...nums];
 }
