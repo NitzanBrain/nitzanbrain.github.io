@@ -167,6 +167,9 @@ export function extract(items) {
   }
   if (garbled) warnings.push(`${garbled} שורות בקובץ כתובות בגופן שלא ניתן לקרוא (כנראה שורות התשלומים). את השדות האלה צריך למלא ידנית.`);
   if (fields.gross && fields.net && fields.net > fields.gross) warnings.push('נטו גבוה מברוטו. ייתכן שהשדות התחלפו.');
+  // A deduction above half the gross is not real (OCR at phone resolution can drop a decimal point: 663.00 -> 66300). Leave it empty.
+  if (fields.gross) for (const k of ['incomeTax', 'nationalIns', 'healthTax', 'pensionEmp'])
+    if (fields[k] !== undefined && Math.abs(fields[k]) > fields.gross * 0.5) { delete fields[k]; warnings.push('שדה ניכוי אחד לא נראה סביר ולא מולא. השלימו אותו ידנית מהתלוש.'); }
   return { fields, rows: seen, reversed, warnings };
 }
 
