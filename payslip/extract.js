@@ -97,11 +97,11 @@ export function hilan(rows) {
   const y1 = yOf(/^תשלומים בגין משרה$/), y2 = yOf(/סה"כ תשלומים בגין משרה/);
   if (y1 !== null && y2 !== null) {
     const job = rows.filter((x) => x.y < y1 && x.y > y2 && has(x, /^100%$/));
-    if (job.length) { set('base', job.reduce((a, x) => a + (num(x, 190, 215) || 0), 0)); set('hourly', num(job[0], 330, 360)); }
+    if (job.length) { const b = job.reduce((a, x) => a + (num(x, 190, 215) || 0), 0); if (b > 0) set('base', b); set('hourly', num(job[0], 330, 360)); }
   }
   const y3 = yOf(/^תשלומים בגין שעות נוספות/), y4 = yOf(/סה"כ תשלומים בגין שעות נוספות/);
   if (y4 !== null) set('otAmount', num(find(/סה"כ תשלומים בגין שעות נוספות/), 190, 215));
-  if (y3 !== null && y4 !== null) { const ot = rows.filter((x) => x.y < y3 && x.y > y4); if (ot.length) set('otHours', ot.reduce((a, x) => a + (num(x, 250, 272) || 0), 0)); }
+  if (y3 !== null && y4 !== null) { const ot = rows.filter((x) => x.y < y3 && x.y > y4); if (ot.length) { const h = ot.reduce((a, x) => a + (num(x, 250, 272) || 0), 0); if (h > 0) set('otHours', h); } }
   if ((r = find(/הבראה/, 400))) set('havraa', num(r, 190, 215));
   if ((r = find(/^נסיעות$/, 400))) set('travel', num(r, 190, 215));
   const hdr = rows.find((x) => has(x, /^מס הכנסה$/) && has(x, /^ביטוח לאומי$/));
@@ -120,7 +120,8 @@ export function hilan(rows) {
       set('incomeTax', at(546)); set('nationalIns', at(489)); set('healthTax', at(390)); }
   }
   const pen = rows.filter((x) => has(x, /^קצבה/) && x.items.some((i) => /^קצבה/.test(i.str) && i.x > 400));
-  if (pen.length) set('pensionEmp', pen.reduce((a, x) => a + (num(x, 190, 215) || 0), 0));
+  const penSum = pen.reduce((a, x) => a + (num(x, 190, 215) || 0), 0);
+  if (penSum > 0) set('pensionEmp', penSum);   // rows found but no amounts read (bad photo) = unknown, not 0
   return f;
 }
 export function extract(items) {
@@ -167,6 +168,10 @@ export function extract(items) {
   }
   if (garbled) warnings.push(`${garbled} שורות בקובץ כתובות בגופן שלא ניתן לקרוא (כנראה שורות התשלומים). את השדות האלה צריך למלא ידנית.`);
   if (fields.gross && fields.net && fields.net > fields.gross) warnings.push('נטו גבוה מברוטו. ייתכן שהשדות התחלפו.');
+  // Values no real slip has (seen from tilted/dark photos: work days 200050470, credit points 0). Leave them empty.
+  const RANGE = { workDays: [1, 31], otHours: [0.25, 250], creditsSlip: [0.25, 15], havraa: [1, 6000], hourly: [15, 600] };
+  for (const [k, [lo, hi]] of Object.entries(RANGE))
+    if (fields[k] !== undefined && (fields[k] < lo || fields[k] > hi)) { delete fields[k]; warnings.push('שדה אחד נקרא עם ערך לא סביר ולא מולא. השלימו אותו ידנית מהתלוש.'); }
   // A deduction above half the gross is not real (OCR at phone resolution can drop a decimal point: 663.00 -> 66300). Leave it empty.
   if (fields.gross) for (const k of ['incomeTax', 'nationalIns', 'healthTax', 'pensionEmp'])
     if (fields[k] !== undefined && Math.abs(fields[k]) > fields.gross * 0.5) { delete fields[k]; warnings.push('שדה ניכוי אחד לא נראה סביר ולא מולא. השלימו אותו ידנית מהתלוש.'); }
