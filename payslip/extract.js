@@ -175,6 +175,16 @@ export function extract(items) {
   // A deduction above half the gross is not real (OCR at phone resolution can drop a decimal point: 663.00 -> 66300). Leave it empty.
   if (fields.gross) for (const k of ['incomeTax', 'nationalIns', 'healthTax', 'pensionEmp'])
     if (fields[k] !== undefined && Math.abs(fields[k]) > fields.gross * 0.5) { delete fields[k]; warnings.push('שדה ניכוי אחד לא נראה סביר ולא מולא. השלימו אותו ידנית מהתלוש.'); }
+  // Overtime pay must be about hours x hourly x 125%-150% (dark photo: 8.35 h / 438.40 read as 63 h / 12.60). Leave both empty if not.
+  if (fields.hourly && fields.otHours && fields.otAmount) {
+    const k = fields.otAmount / (fields.otHours * fields.hourly);
+    if (k < 0.9 || k > 2.1) { delete fields.otHours; delete fields.otAmount; warnings.push('שעות נוספות והתשלום עליהן לא מתאימים זה לזה, ולכן לא מולאו. השלימו אותם ידנית מהתלוש.'); }
+  }
+  // Net can't exceed gross minus the deductions we read (other deductions only lower it). If it does, one of them was misread.
+  if (fields.gross && fields.net) {
+    const ded = ['incomeTax', 'nationalIns', 'healthTax', 'pensionEmp'].reduce((a, k) => a + (fields[k] > 0 ? fields[k] : 0), 0);
+    if (fields.net > fields.gross - ded + Math.max(5, 0.01 * fields.gross)) warnings.push('הברוטו, הנטו והניכויים שנקראו לא מסתדרים יחד. כנראה אחד מהם נקרא לא נכון. בדקו אותם מול התלוש.');
+  }
   return { fields, rows: seen, reversed, warnings };
 }
 
