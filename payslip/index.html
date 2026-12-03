@@ -31,6 +31,7 @@ fieldset{padding-top:6px}legend{padding:0}
 .drop:focus-within{outline:3px solid var(--amber);outline-offset:2px}
 #pdfmsg{color:var(--ink);font-weight:500;margin:4px 0 10px;min-height:1em}
 .note{font-size:14px;color:var(--muted);margin:0 0 10px}
+label small i{font-style:normal;color:var(--accent);font-weight:600}
 label{display:block;margin:0 0 12px}
 label span{display:block;font-weight:700;font-size:16px}
 label small{display:block;color:var(--muted);font-size:13.5px}
@@ -48,6 +49,7 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 .f{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--unk);border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow)}
 .f.ok{border-inline-start-color:var(--ok)}.f.warn{border-inline-start-color:var(--warn)}.f.info{border-inline-start-color:var(--info)}
 .f b{display:block}.f p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.verdict{border-radius:16px;padding:16px 18px;margin:0 0 14px;color:#fff;box-shadow:var(--shadow)}.verdict b{font-size:20px;display:block}.verdict p{margin:6px 0 0;font-size:16px}.verdict.warn{background:#b45309}.verdict.ok{background:#15803d}
 .q{background:var(--card);border:2px dashed var(--accent);border-radius:14px;padding:14px 16px;margin-top:16px}
 .q ol{margin:6px 0 10px;padding-inline-start:22px}
 .foot{color:var(--muted);font-size:13.5px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
@@ -58,7 +60,7 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 <header class="hero">
 <div class="brand">ניצן · בינה מלאכותית</div>
 <h1>בודק התלוש</h1>
-<p class="lead">מעלים את תלוש השכר (או מקלידים כמה מספרים), ומקבלים בתוך דקה: מה נראה תקין, מה כדאי לבדוק, ושאלות מנוסחות לרשמת השכר.</p>
+<p class="lead">האתר בודק 6 דברים בתלוש: שכר מינימום, שעות נוספות, נסיעות, הבראה, פנסיה ונקודות זיכוי. בסוף מקבלים רשימה: מה תקין ✅, מה כדאי לבדוק ⚠️, ושאלות מוכנות לשאול את המעסיק.</p>
 <ul class="chips"><li>🔒 לא נשלח לשום מקום</li><li>חינם</li><li>בלי הרשמה</li><li>בלי שם או ת"ז</li></ul>
 </header>
 
@@ -71,25 +73,26 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 
 <form id="f" autocomplete="off">
 <fieldset><legend class="step"><i>2</i>בודקים את המספרים מהתלוש</legend>
+<p class="note"><b>לא חייבים למלא הכול.</b> כל שדה פותח בדיקה אחת. שדה ריק? הבדיקה הזו פשוט לא תיעשה. הכי חשובים: <b>שכר בסיס</b> ו<b>ברוטו</b>.</p>
 <div class="row">
-<label><span>תעריף לשעה (₪)</span><small>אם אתם עובדים לפי שעות. אם לא, משאירים ריק.</small><input name="hourly" inputmode="decimal"></label>
-<label><span>שכר בסיס (₪)</span><small>שורת "שכר יסוד" או "שכר שעות"</small><input name="base" inputmode="decimal"></label>
-<label><span>ברוטו (₪)</span><small>"סה"כ תשלומים" או "שכר ברוטו"</small><input name="gross" inputmode="decimal"></label>
-<label><span>נסיעות (₪)</span><small>שורת "נסיעות" / "החזר הוצאות נסיעה"</small><input name="travel" inputmode="decimal"></label>
-<label><span>שעות נוספות: כמות שעות</span><small>אם יש שורה כזו</small><input name="otHours" inputmode="decimal"></label>
-<label><span>שעות נוספות: סכום (₪)</span><small>הסכום של אותה שורה</small><input name="otAmount" inputmode="decimal"></label>
-<label><span>הבראה (₪)</span><small>אם מופיעה החודש</small><input name="havraa" inputmode="decimal"></label>
-<label><span>פנסיה, ניכוי עובד (₪)</span><small>בחלק "ניכויים": "קרן פנסיה" / "גמל"</small><input name="pensionEmp" inputmode="decimal"></label>
-<label><span>נקודות זיכוי בתלוש</span><small>בדרך כלל בחלק התחתון, "נקודות זיכוי"</small><input name="creditsSlip" inputmode="decimal"></label>
-<label><span>ימי עבודה החודש</span><small>"ימי עבודה" או ספירה שלכם</small><input name="workDays" inputmode="decimal"></label>
+<label><span>שכר בסיס (₪)</span><small>השכר הרגיל, לפני תוספות. בתלוש: "שכר יסוד" או "שכר שעות", בחלק התשלומים. <i>בודק: שכר מינימום ופנסיה.</i></small><input name="base" inputmode="decimal"></label>
+<label><span>ברוטו (₪)</span><small>כל מה שהרווחתם החודש, לפני שהורידו מס וניכויים. בתלוש: "סה"כ תשלומים" או "ברוטו". <i>בודק: פנסיה.</i></small><input name="gross" inputmode="decimal"></label>
+<label><span>תעריף לשעה (₪)</span><small>מקבלים שכר לפי שעה? כמה לשעה (בתלוש: "תעריף" או "שכר שעה"). משכורת חודשית קבועה? משאירים ריק. <i>בודק: שכר מינימום ושעות נוספות.</i></small><input name="hourly" inputmode="decimal"></label>
+<label><span>נסיעות (₪)</span><small>הכסף שהמעסיק מחזיר על נסיעות לעבודה. בתלוש: "נסיעות". אין שורה כזו? משאירים ריק. <i>בודק: החזר נסיעות.</i></small><input name="travel" inputmode="decimal"></label>
+<label><span>שעות נוספות: כמות שעות</span><small>רק אם עבדתם שעות נוספות: כמה שעות. אין? משאירים ריק. <i>בודק: ששילמו 125% או 150%.</i></small><input name="otHours" inputmode="decimal"></label>
+<label><span>שעות נוספות: סכום (₪)</span><small>כמה כסף קיבלתם על השעות הנוספות (באותה שורה בתלוש).</small><input name="otAmount" inputmode="decimal"></label>
+<label><span>הבראה (₪)</span><small>תשלום שמגיע פעם בשנה, אחרי שנת עבודה. ברוב החודשים אין שורה כזו, ואז משאירים ריק. <i>בודק: הבראה.</i></small><input name="havraa" inputmode="decimal"></label>
+<label><span>פנסיה, ניכוי עובד (₪)</span><small>הכסף שירד לכם מהמשכורת לפנסיה. בחלק "ניכויים": "קרן פנסיה" או "גמל". <i>בודק: שמפרישים לכם לפנסיה, ובאחוז הנכון.</i></small><input name="pensionEmp" inputmode="decimal"></label>
+<label><span>נקודות זיכוי בתלוש</span><small>מספר קטן, למשל 2.25, בדרך כלל בתחתית התלוש. <i>בודק: שלא מורידים לכם יותר מדי מס.</i></small><input name="creditsSlip" inputmode="decimal"></label>
+<label><span>ימי עבודה החודש</span><small>כמה ימים עבדתם החודש. בתלוש: "ימי עבודה", או ספרו בעצמכם. <i>עוזר לבדיקת הנסיעות.</i></small><input name="workDays" inputmode="decimal"></label>
 </div>
 </fieldset>
 <fieldset><legend class="step"><i>3</i>קצת עליכם</legend>
 <div class="row">
-<label><span>ותק במקום העבודה (שנים)</span><small>למשל 1.5</small><input name="seniority" inputmode="decimal"></label>
+<label><span>ותק במקום העבודה (שנים)</span><small>כמה זמן אתם עובדים אצל המעסיק הזה. שנה וחצי = 1.5. <i>בודק: הבראה ופנסיה.</i></small><input name="seniority" inputmode="decimal"></label>
 <label><span>היקף משרה</span><select name="scope"><option value="1">משרה מלאה</option><option value="0.5">חלקית</option></select></label>
 <label><span>מגיעים לעבודה בתחבורה ציבורית?</span><select name="publicTransit"><option value="">לא יודע / לא רלוונטי</option><option value="1">כן</option><option value="0">לא</option></select></label>
-<label><span>כמה נקודות זיכוי מגיעות לך?</span><small>אם יודעים. אחרת משאירים ריק</small><input name="creditsExpected" inputmode="decimal"></label>
+<label><span>כמה נקודות זיכוי מגיעות לך?</span><small>כל תושב/ת ישראל מקבל/ת לפחות 2.25 (אישה: 2.75), ויש תוספות למשל על ילדים. לא יודעים? משאירים ריק.</small><input name="creditsExpected" inputmode="decimal"></label>
 </div>
 </fieldset>
 <label id="okwrap" class="okw" hidden><input type="checkbox" id="okocr"> <span>בדקתי את המספרים המסומנים בצהוב מול התלוש, ותיקנתי מה שצריך</span></label>
@@ -180,6 +183,11 @@ document.getElementById('f').addEventListener('submit', e => {
   r.sort((a,b) => order[a.level]-order[b.level]);
   const qs = r.filter(x => x.question && x.level !== 'ok').map(x => x.question);
   let h = r.length ? '' : '<p>אין מספיק נתונים. מלאו לפחות תעריף או שכר בסיס.</p>';
+  const nW = r.filter(x => x.level === 'warn').length, nOk = r.filter(x => x.level === 'ok').length, nU = r.filter(x => x.level === 'unknown').length;
+  if (r.length) h += nW
+    ? `<div class="verdict warn"><b>⚠️ מצאנו ${nW === 1 ? 'דבר אחד' : nW + ' דברים'} שנראים לא תקינים בתלוש</b><p>מפורט למטה. זו לא קביעה שיש טעות: לפעמים יש הסבר (למשל הסכם עבודה אחר). הדרך הכי פשוטה: לשאול את רשמת השכר, והשאלות מוכנות בסוף.</p></div>`
+    : `<div class="verdict ok"><b>✅ לא מצאנו בעיה ${nOk ? 'ב-' + nOk + ' הבדיקות שעשינו' : ''}</b><p>${nU ? (nU === 1 ? 'בדיקה אחת לא נעשתה כי חסר מידע (מסומנת' : nU + ' בדיקות לא נעשו כי חסר מידע (מסומנות') + ' ב-❓ למטה). אפשר להשלים את השדות ולבדוק שוב.' : 'זה לא אומר שהתלוש מושלם, רק שבדברים שבדקנו הכול נראה תקין.'}</p></div>`;
+  h += r.length ? '<p class="note">הפירוט:</p>' : '';
   for (const x of r) h += `<div class="f ${x.level}"><b>${icon[x.level]} ${esc(x.title)}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ''}</div>`;
   if (qs.length) h += `<div class="q"><b>שאלות לרשמת השכר</b><ol>${qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol><button class="sec" id="cp" type="button">העתקת השאלות</button></div>`;
   const out = document.getElementById('out'); out.innerHTML = h; out.scrollIntoView({behavior:'smooth'});
