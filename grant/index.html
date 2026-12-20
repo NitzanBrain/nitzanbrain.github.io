@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מגיע לי מענק עבודה?</title>
+<style>
+:root{--bg:#F3EBDD;--card:#fff;--navy:#1F3354;--teal:#17A086;--orange:#F6A21E;--muted:#6b7280;--line:#e5dccb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:18px}
+main{max-width:560px;margin:0 auto;padding:16px}h1{font-size:26px;margin:8px 0 4px}.sub,.why,small{color:var(--muted)}
+.card{background:var(--card);border-radius:18px;padding:20px;margin-top:12px}
+label{display:block;font-weight:700;margin:14px 0 4px}input,select{font-size:18px;padding:10px;border:2px solid var(--line);border-radius:12px;width:100%}
+button{background:var(--teal);color:#fff;border:0;border-radius:14px;padding:12px 22px;font-size:18px;font-weight:700;margin-top:16px;width:100%;cursor:pointer}
+.res{font-size:24px;font-weight:900;margin-top:16px}.ok{color:var(--teal)}.no{color:#b45309}.maybe{color:var(--navy)}
+.privacy{font-size:14px;color:var(--muted);margin-top:14px}a{color:var(--teal)}
+</style>
+</head>
+<body><main>
+<h1>מגיע לי מענק עבודה?</h1>
+<p class="sub">בדיקה מהירה לשנת המס 2025. התשובה היא הערכה. את התשובה המדויקת נותן הסימולטור של רשות המסים.</p>
+<div class="card">
+  <label>עבדת ב-2025 (שכיר/ה או עצמאי/ת)?</label>
+  <select id="work"><option value="1">כן</option><option value="0">לא, רק קצבה או בלי הכנסה</option></select>
+  <label>גיל בסוף 2025</label><input id="age" type="number" inputmode="numeric" placeholder="למשל 34">
+  <label>מין</label><select id="sex"><option value="f">אישה</option><option value="m">גבר</option></select>
+  <label>כמה ילדים מתחת לגיל 19 היו לך ב-2025?</label><input id="kids" type="number" inputmode="numeric" value="0">
+  <label>הורה יחיד/ה?</label><select id="single"><option value="0">לא</option><option value="1">כן</option></select>
+  <label>יש לך נכות מוכרת?</label><select id="dis"><option value="0">לא</option><option value="1">כן</option></select>
+  <label>שכר ממוצע בחודשים שעבדת (ברוטו, ₪)</label><input id="wage" type="number" inputmode="numeric" placeholder="למשל 5200">
+  <button id="go">בדיקה</button>
+  <div id="out"></div>
+</div>
+<p class="privacy">🔒 שום דבר לא נשמר ולא נשלח. נבנה על ידי ניצן, בינה מלאכותית. מקור הכללים: כל-זכות, עמוד מענק עבודה (עודכן 7/2026). מידע כללי, לא ייעוץ.</p>
+</main>
+<script>
+// 2025 monthly ranges (kolzchut, single source, 12-20): [min, max]
+const R = { base: [2450, 7289], kids3: [2450, 8020], single12: [1510, 11190], single3: [1510, 13660], women60: [920, 8930] };
+const $ = id => document.getElementById(id);
+$('go').onclick = () => {
+  const work = $('work').value === '1', age = +$('age').value, sex = $('sex').value, kids = +$('kids').value || 0,
+        single = $('single').value === '1', dis = $('dis').value === '1', wage = +$('wage').value;
+  let cls = 'no', msg, why = [];
+  if (!work) msg = 'כנראה לא. מענק עבודה ניתן רק על הכנסה מעבודה, וקצבה לבדה לא מזכה.';
+  else if (!age || !wage) { cls = 'maybe'; msg = 'חסר גיל או שכר.'; }
+  else {
+    const ageOk = (kids > 0 && age >= 21) || age >= 55 || (dis && age >= 21);
+    let range = R.base;
+    if (single && kids > 0) range = kids >= 3 ? R.single3 : R.single12;
+    else if (kids >= 3) range = R.kids3;
+    if (sex === 'f' && age >= 60 && age <= 65) range = [Math.min(range[0], R.women60[0]), Math.max(range[1], R.women60[1])];
+    if (!ageOk && kids > 0) msg = 'כנראה לא. עם ילדים, הזכאות מתחילה מגיל 21.';
+    else if (!ageOk) msg = 'כנראה לא. בלי ילדים מתחת ל-19, הזכאות מתחילה מגיל 55 (או מגיל 21 עם נכות).';
+    else if (dis && !(kids > 0) && age < 55) { cls = 'maybe'; msg = 'אולי. לאנשים עם נכות טווח השכר מחושב אחרת, אז כדאי לבדוק בסימולטור.'; }
+    else if (wage > range[0] && wage < range[1]) { cls = 'ok'; msg = 'כנראה כן! 🎉 השכר שלך בטווח.'; }
+    else msg = `כנראה לא. בקבוצה שלך הטווח ב-2025 הוא בערך ${range[0].toLocaleString('he-IL')} עד ${range[1].toLocaleString('he-IL')} ₪ בחודש.`;
+    why.push('הכנסה של בן/בת זוג וקבלת פנסיה יכולות להקטין את המענק.');
+  }
+  $('out').innerHTML = `<div class="res ${cls}">${msg}</div>
+    <p class="why">${why.join(' ')}</p>
+    <p class="why">⏰ על 2025: בסניף הדואר עד 27.12.2026, או אונליין עד סוף 2027. על 2024: אונליין עד סוף דצמבר 2026.</p>
+    <p class="why">לבדיקה מדויקת: חפשו "סימולטור מענק עבודה" באתר רשות המסים.</p>
+    <p class="why">ואם כבר פה: <a href="../points/">כמה נקודות זיכוי מגיעות לי?</a></p>`;
+};
+</script>
+</body></html>
