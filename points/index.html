@@ -86,6 +86,7 @@ function result() {
     dischargeDate: P.soldier === 'yes' ? P.dischargeDate : null, serviceMonths: P.serviceMonths, serviceType: P.serviceType, gender2: 0,
     reserveDaysPrevYear: P.reserveDaysPrevYear || 0, aliyahDate: P.oleh === 'yes' ? P.aliyahDate : null, flags: P.flags,
     degrees: [P.baYear && { kind: 'ba', finishYear: P.baYear }, P.maYear && { kind: 'ma', finishYear: P.maYear }].filter(Boolean) };
+  if (P.deg && P.deg !== 'none' && !p.degrees.length) p.flags = { ...p.flags, degreeNoYear: true };
   const r = computeCredits(p);
   const conf = { two: '', single: '<span class="tag">מקור אחד</span>', check: '<span class="tag">לבדוק</span>', ask: '<span class="tag">לשאול</span>' };
   const head = 'שלום, אני רוצה לוודא שנקודות הזיכוי שלי בתלוש נכונות:';

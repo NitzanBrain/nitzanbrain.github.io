@@ -112,7 +112,7 @@ export function computeCredits(p, year = YEAR) {
   lines.push(...degreePoints(p, year));
   const im = immigrantPoints(p, year); if (im) lines.push(im);
   const F = p.flags || {};
-  const flagText = { disabledChild: 'ילד/ה עם מוגבלות', spouseNotWorking: 'בן/בת זוג שלא עובד/ת', alimony: 'משלם/ת מזונות', ownDisability: 'נכות שלי', settlement: 'מגורים ביישוב מזכה' };
+  const flagText = { disabledChild: 'ילד/ה עם מוגבלות', spouseNotWorking: 'בן/בת זוג שלא עובד/ת', alimony: 'משלם/ת מזונות', ownDisability: 'נכות שלי', settlement: 'מגורים ביישוב מזכה', degreeNoYear: 'תואר אקדמי (שנת סיום לא צוינה)' };
   for (const k in flagText) if (F[k]) lines.push({ key: 'flag-' + k, points: 0, label: `${flagText[k]}: יכול להוסיף נקודות או הטבה`, why: 'לא מחשב את זה כאן.', confidence: 'ask', ask: `יש לי ${flagText[k]}. האם זה מזכה אותי בנקודות או בהטבה במס?` });
   const total = Math.round(lines.reduce((a, l) => a + l.points, 0) * 100) / 100;
   return { year, total, monthlyValue: Math.round(total * POINT_MONTH), lines, questions: lines.filter(l => l.ask).map(l => l.ask) };
