@@ -35,12 +35,12 @@ export function soldierPoints(p, year = YEAR) {
   const months = monthsInYear(startY, startM, 36, year);
   if (!months) return null;
   const pts = Math.round(perYear * months / 12 * 100) / 100;
-  const nearEdge = p.serviceType !== 'national' && [22, 23].includes(p.serviceMonths);
+  const nearEdge = false; // thresholds confirmed vs gov.il 2026 PDF (12-20)
   return { key: 'soldier', points: pts,
     label: `חייל/ת משוחרר/ת: ${pts} נקודות ב-${year}`,
     why: `${perYear} נקודות לשנה, למשך 36 חודשים מהחודש שאחרי השחרור. ב-${year} נכנסים ${months} חודשים.`,
-    confidence: nearEdge ? 'check' : 'single',
-    ask: `השתחררתי ב-${m}/${y} אחרי ${p.serviceMonths} חודשי שירות. האם הנקודות לחייל משוחרר מופיעות בתלוש?` };
+    confidence: nearEdge ? 'check' : 'two',
+    ask: `השתחררתי ב-${m}/${y} אחרי ${p.serviceMonths} חודשי שירות. האם הנקודות לחייל משוחרר מופיעות בתלוש? (טופס 101, סעיף ח.14, עם תעודת הערכה או אישור על מהלך השירות)` };
 }
 
 export function reservistPoints(days) {
